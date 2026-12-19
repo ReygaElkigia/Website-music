@@ -31,6 +31,7 @@
     <div id="song" hidden>
       <header class="song-head">
         <h1 id="title"></h1>
+        <p class="song-alt" id="title-alt" hidden></p>
         <p class="song-by" id="artist"></p>
         <dl class="facts" id="facts"></dl>
       </header>
@@ -65,6 +66,12 @@
               Chord di lirik
             </label>
           </div>
+
+          <label class="switch" id="sub-switch" hidden>
+            <input type="checkbox" id="show-sub" checked>
+            <span class="switch-track" aria-hidden="true"></span>
+            Baris romaji
+          </label>
 
           <div class="diagrams-block">
             <h2 class="control-label" id="dg-title">Chord di lagu ini</h2>

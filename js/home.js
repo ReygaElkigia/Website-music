@@ -15,7 +15,7 @@
   // Teks yang bisa dicari: judul, artis, genre, dan lirik tanpa chord.
   songs.forEach(function (s) {
     var lyrics = s.body.replace(/\[[^\]]*\]/g, '').replace(/\{[^}]*\}/g, ' ');
-    s._search = norm([s.title, s.artist, s.genre, lyrics].join(' ')).replace(/\s+/g, ' ');
+    s._search = norm([s.title, s.titleAlt || '', s.artist, s.genre, lyrics].join(' ')).replace(/\s+/g, ' ');
   });
 
   var qInput = document.getElementById('q');
@@ -52,7 +52,8 @@
     var shown = songs.filter(matches);
     listEl.innerHTML = shown.map(function (s) {
       return '<li><a class="song-row" href="song.html?id=' + encodeURIComponent(s.id) + '">' +
-        '<span class="song-main"><span class="song-title">' + esc(s.title) + '</span>' +
+        '<span class="song-main"><span class="song-title"' + (s.lang ? ' lang="' + esc(s.lang) + '"' : '') + '>' + esc(s.title) +
+        (s.titleAlt ? ' <span class="song-title-alt">' + esc(s.titleAlt) + '</span>' : '') + '</span>' +
         '<span class="song-artist">' + esc(s.artist) + '</span></span>' +
         '<span class="song-meta"><span class="tag">' + esc(s.genre) + '</span>' +
         '<span class="meta-key">Kunci <b>' + esc(s.key) + '</b></span>' +

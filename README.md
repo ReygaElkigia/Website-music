@@ -61,7 +61,31 @@ Aturan penulisan `body`:
 | `[G]kata` | Chord ditulis di dalam kurung siku tepat sebelum suku kata tempat chord dimainkan |
 | `te[G]lanjang` | Chord boleh di tengah kata |
 | `[G] [D] [Em]` | Baris yang hanya berisi chord (intro/interlude) |
+| `> teks` | Baris bantu di bawah baris lirik, mis. romaji atau terjemahan (bisa disembunyikan pengunjung) |
 | baris kosong | Jeda antar kelompok baris |
+
+### Lagu berbahasa Jepang (J-Pop) atau bahasa lain
+
+Tambahkan `lang` dan, kalau perlu, `titleAlt` (judul dalam huruf latin, ikut dicari):
+
+```js
+{
+  id: 'judul-lagu',
+  title: 'ソーダ色の恋',
+  titleAlt: 'Sōda-iro no Koi',
+  lang: 'ja',
+  genre: 'J-Pop',
+  // ...
+  body: [
+    '{Verse 1}',
+    '[D]夏の終わりの[A]帰り道',
+    '> natsu no owari no kaerimichi'
+  ].join('\n')
+}
+```
+
+Teks Jepang tidak memakai spasi, jadi situs memecahnya per huruf supaya baris bisa turun di layar HP.
+Pencarian juga mencari di baris romaji, jadi pengunjung bisa mencari dengan huruf latin.
 
 Chord yang dikenali: mayor, `m`, `7`, `maj7`, `m7`, `6`, `m6`, `9`, `m9`, `maj9`, `add9`, `madd9`,
 `sus2`, `sus4`, `7sus4`, `dim`, `dim7`, `m7b5`, `aug`, `5`, `11`, `13`, `mmaj7`, dan chord bass

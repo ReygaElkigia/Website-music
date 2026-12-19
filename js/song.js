@@ -26,6 +26,7 @@
     inst: store.get('inst', 'gitar'),
     font: store.get('font', 18),
     showChords: store.get('chords', true),
+    showSub: store.get('sub', true),
     speed: store.get('speed', 3)
   };
   if (instKeys.indexOf(state.inst) === -1) state.inst = 'gitar';
@@ -33,6 +34,11 @@
   /* ---------- Kepala lagu ---------- */
   document.title = song.title + ' — ' + song.artist + ' · ' + ((window.SITE && SITE.name) || 'Buku Chord');
   $('title').textContent = song.title;
+  if (song.lang) $('title').lang = song.lang;
+  if (song.titleAlt) {
+    $('title-alt').textContent = song.titleAlt;
+    $('title-alt').hidden = false;
+  }
   $('artist').textContent = song.artist;
   var facts = [['Genre', song.genre], ['Kunci asli', song.key]];
   if (song.tempo) facts.push(['Tempo', song.tempo + ' bpm']);
@@ -50,8 +56,26 @@
   function useFlats() { return state.steps ? M.prefersFlats(song.key, state.steps) : false; }
   function tr(ch) { return M.transposeChord(ch, state.steps, useFlats()); }
 
+  // Huruf Jepang/Tionghoa tidak memakai spasi, jadi dipecah per huruf supaya baris bisa turun.
+  var CJK = '\u3000-\u303f\u3040-\u30ff\u3400-\u9fff\uf900-\ufaff\uff00-\uffef';
+  var TOKEN_RE = new RegExp('[' + CJK + ']\\s*|[^\\s' + CJK + ']+\\s*|\\s+', 'g');
+
+  var CJK_START = new RegExp('^[' + CJK + ']');
+
   function words(text) {
-    return text ? (text.match(/\S+\s*|\s+/g) || []) : [];
+    return text ? (text.match(TOKEN_RE) || []) : [];
+  }
+
+  // Satu huruf kanji lebih sempit dari nama chord, jadi gabungkan beberapa huruf
+  // di bawah chord agar tidak muncul celah di tengah kata.
+  function attachCjk(ws, chord) {
+    if (!ws.length || !CJK_START.test(ws[0])) return ws;
+    var need = Math.ceil(chord.length * 0.55 + 0.5);
+    for (var n = 1; n < need && ws.length > 1 && CJK_START.test(ws[1]) && !/\s$/.test(ws[0]); n++) {
+      ws[0] += ws[1];
+      ws.splice(1, 1);
+    }
+    return ws;
   }
 
   function renderLine(line) {
@@ -67,9 +91,10 @@
     };
     var out = words(parts[0]).map(function (w) { return block(null, w); });
     for (var i = 1; i < parts.length; i += 2) {
-      var ws = words(parts[i + 1]);
+      var name = tr(parts[i]);
+      var ws = attachCjk(words(parts[i + 1]), name);
       if (!ws.length) ws = [''];
-      out.push(block(tr(parts[i]), ws[0]));
+      out.push(block(name, ws[0]));
       ws.slice(1).forEach(function (w) { out.push(block(null, w)); });
     }
     var cls = 'line' + (hasChord ? '' : ' no-chords') + (chordOnly ? ' chord-only' : '');
@@ -88,12 +113,18 @@
         return;
       }
       if (!open) { html += '<section class="sec">'; open = true; }
+      var sub = /^\s*>\s?(.*)$/.exec(line);
+      if (sub) {
+        html += '<p class="sub"' + (song.lang ? ' lang="' + esc(song.lang) + '-Latn"' : '') + '>' + esc(sub[1]) + '</p>';
+        return;
+      }
       html += line.trim() ? renderLine(line) : '<div class="gap" aria-hidden="true"></div>';
     });
     if (open) html += '</section>';
     var el = $('lyrics');
     el.innerHTML = html;
     el.classList.toggle('hide-chords', !state.showChords);
+    el.classList.toggle('hide-sub', !state.showSub);
     el.style.setProperty('--lyric-size', state.font + 'px');
   }
 
@@ -165,6 +196,17 @@
     $('lyrics').classList.toggle('hide-chords', !state.showChords);
     closePop();
   });
+
+  if (song.lang) $('lyrics').lang = song.lang;
+  if (lines.some(function (l) { return /^\s*>/.test(l); })) {
+    $('sub-switch').hidden = false;
+    $('show-sub').checked = state.showSub;
+    $('show-sub').addEventListener('change', function (e) {
+      state.showSub = e.target.checked;
+      store.set('sub', state.showSub);
+      $('lyrics').classList.toggle('hide-sub', !state.showSub);
+    });
+  }
 
   /* ---------- Popup diagram saat chord di lirik diklik ---------- */
   var pop = $('chord-pop');
